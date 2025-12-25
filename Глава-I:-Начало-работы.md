@@ -1,0 +1,99 @@
+Чтобы начать работу с SateEvents - нужно создать несколько классов в вашем плагине:
+
+### EventManager - система управления ивента
+EventManager - класс, созданный для разработки менеджера по управлению вашего ивента, всё просто: 1 ивент - 1 менеджер. Он отвечает за создание ивента через команду /event start (SateEvents), за действия при запуске ивента и за получение времён автоматического вызова метода createEvent в формате HH:MM
+
+Создание своего менеджера:
+```java
+public class Test extends EventManager {
+    public Test() {
+        super(SateEvents.getINSTANCE(), "Название ивента, например Маяк смерти");
+    }
+
+    @Override
+    public SateEvent createEvent() {
+        // Логика создания ивента, если такая не нужна - советую вызывать любое исключение
+        return null;
+    }
+
+    @Override
+    public void run(SateEvent sateEvent) {
+        sateEvent.create();
+        // Если никакая логика не нужно, то просто оставьте строку выше
+    }
+
+    @Override
+    public List<String> getTimes() {
+        return List.of("12:00", "14:00", "18:00");
+    }
+}
+```
+
+### SateEvent - ядро вашего ивента
+
+SateEvent - абстрактный класс, в котором вы будете описывать всю логику ивента: запуск, остановку, инитиализацию локации, создание региона, вставку схематики и остальное.
+
+```java
+public class Test extends SateEvent {
+    public Test(int lifeTime, String name, int regionSize) {
+        super(SateEvents.getINSTANCE(), lifeTime, name, regionSize);
+    }
+
+    @Override
+    public void create() {
+        // Логика запуска
+    }
+
+    @Override
+    public void remove() {
+        // Логика остановки
+    }
+}
+```
+
+Методы SateEvents:
+```java
+public Location initLocation(World world, int maxX, int maxY, int minY, int maxZ, List<String> materials, List<String> blacklistBiomes, BlockFilter filter); // Метод вернёт найденную локацию по заданным параметрам. BlockFilter бывает либо WHITE, либо BLACK - нужен для списка materials
+public Location initLocation(World world, int maxX, int maxY, int minY, int maxZ, List<String> materials, List<String> blacklistBiomes); // Такой же метод, что и выше, но BlockFilter по умолчанию Black
+public Location initLocation(ConfigurationSection section, World world) // Вызов первого метода, но все значения будут доставаться из секции:
+//*
+section:
+    maxX: 1000
+    maxY: 250
+    maxZ: 1000
+    minY: 60
+    invalid_biomes:
+        - OCEAN
+    filter_blocks:
+        - STONE
+    block_filter: BLACK
+    schematic: // Используется для того, чтобы подвинуть немного спавн ивента, полезно для вставки схематики
+        x: 0
+        y: 0
+        z: 0
+*//
+
+public boolean checkRegion(Location location, int cuboidSize); // Проверяет, есть ли рядом регион. Требуется плагин WorldGuard
+public boolean checkBiome(Location location, List<String> biomes); // Проверка, находиться ли ивент в запрещённом биоме
+public boolean checkMaterial(Location location, List<String> list, BlockFilter filter); // Проверка на материал блока, на котором будет стоять ивент
+
+public void insertSchematic(String id); // Вставка схематики по её ID. Нужен плагин SateSchematics!
+public void insertSchematic(ConfigurationSection schemSection); // Вставка схематики из секции:
+//*
+section: 
+    enabled: true
+    id: schematic_id_from_sateschematic
+*//
+
+public void createRegion(int regionSize, List<String> flagList); // Создание региона с центром локации ивента и с добавлением флагов формата:
+// CHEST_ACCESS <> DENY
+// INTERACT <> ALLOW
+// *! Принимаются только флаги, которые можно либо включить (ALLOW), либо выключить (DENY)
+
+public void removeRegion(); // Удаление региона, если таковой был создан
+public void removeSchematic(); // Удаление схематики, если таковая была создана
+public void timerAction(Delay delay); // Метод, который срабатывает каждую секунду активности ивента. Пустой. Можно переписать под свои нужды
+```
+
+### Delay - время активности ивента
+Delay - класс, который отслеживает сколько еще осталось "жить" вашему ивенту, создаётся этот таймер автоматически после создания объекта ивента. Но при этом не забывайте его запускать в режиме runTaskAsynchronously
