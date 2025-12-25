@@ -1,6 +1,26 @@
-Чтобы начать работу с SateEvents - нужно создать несколько классов в вашем плагине:
+Чтобы начать работу с SateEvents - нужно создать несколько классов в вашем плагине и научиться работать с SateEventManager:
 
-### EventManager - система управления ивента
+## SateEventManager - мозг всех ивентов
+Этот класс является утилитой и имеет множество полезных методов для использования:
+```java
+public EventManager getManager(String pluginId); // Вернёт вам EventManager плагина, по названию самого плагина, но если вы хотите получать свой менеджер, то советую просто записать его в какое-то статического поле и использовать от туда
+public EventManager getManager(LunaPlugin lunaPlugin); // Получение EventManager по его LunaPlugin
+public boolean run(EventManager eventManager, SateEvent sateEvent); // Запуск ивента по его предварительном создании, вернёт true - если удалось запустить ивент, false - если на данный момент ивент какой-либо уже существует
+public boolean run(EventManager eventManager); // Запуск ивента и создание его через метод createEvent из EventManager
+public void forceRun(EventManager eventManager, SateEvent sateEvent); // Такой же метод, что и run, но если сейчас существует ивент - он его предварительно удалит
+public void forceRun(EventManager eventManager);
+public EventManager getRandom(); // Получение рандомного менеджера ивента
+public boolean remove(); // Удаление текущего ивента
+
+public boolean isTime(EventManager eventManager); // Метод для проверки, настало ли время для запуска вашего ивента. Полезно для использования в планировщиках задач
+public LocalTime getNextTime(EventManager eventManager); // Вернёт следующее время для запуска ивента
+public EventManager getNext(); // Вернёт менеджер ближайшего ивента
+public String getLeftTime(EventManager eventManager); // Вернёт оставшееся время до запуска ивента
+```
+
+### Все запуски ивентов делаете с помощью SateEventManager!!! Иначе могут быть баги
+
+## EventManager - система управления ивента
 EventManager - класс, созданный для разработки менеджера по управлению вашего ивента, всё просто: 1 ивент - 1 менеджер. Он отвечает за создание ивента через команду /event start (SateEvents), за действия при запуске ивента и за получение времён автоматического вызова метода createEvent в формате HH:MM
 
 Создание своего менеджера:
@@ -36,7 +56,7 @@ public void onEnable() {
 }
 ```
 
-### SateEvent - ядро вашего ивента
+## SateEvent - ядро вашего ивента
 
 SateEvent - абстрактный класс, в котором вы будете описывать всю логику ивента: запуск, остановку, инитиализацию локации, создание региона, вставку схематики и остальное.
 
@@ -102,5 +122,5 @@ public void removeSchematic(); // Удаление схематики, если 
 public void timerAction(Delay delay); // Метод, который срабатывает каждую секунду активности ивента. Пустой. Можно переписать под свои нужды
 ```
 
-### Delay - время активности ивента
+#№# Delay - время активности ивента
 Delay - класс, который отслеживает сколько еще осталось "жить" вашему ивенту, создаётся этот таймер автоматически после создания объекта ивента. Но при этом не забывайте его запускать в режиме runTaskAsynchronously
