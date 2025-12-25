@@ -10,7 +10,7 @@ SateEvents - библиотека, которая имеет всё нужное
 <dependency>
     <groupId>com.github.ProGiple</groupId>
     <artifactId>SateEvents</artifactId>
-    <version>1.0.18f</version>
+    <version>1.0.19</version>
     <scope>provided</scope>
 </dependency>
 ```
