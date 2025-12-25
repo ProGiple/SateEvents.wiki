@@ -56,7 +56,7 @@ public class Test extends SateEvent {
 public Location initLocation(World world, int maxX, int maxY, int minY, int maxZ, List<String> materials, List<String> blacklistBiomes, BlockFilter filter); // Метод вернёт найденную локацию по заданным параметрам. BlockFilter бывает либо WHITE, либо BLACK - нужен для списка materials
 public Location initLocation(World world, int maxX, int maxY, int minY, int maxZ, List<String> materials, List<String> blacklistBiomes); // Такой же метод, что и выше, но BlockFilter по умолчанию Black
 public Location initLocation(ConfigurationSection section, World world) // Вызов первого метода, но все значения будут доставаться из секции:
-//*
+/*
 section:
     maxX: 1000
     maxY: 250
@@ -71,7 +71,7 @@ section:
         x: 0
         y: 0
         z: 0
-*//
+*/
 
 public boolean checkRegion(Location location, int cuboidSize); // Проверяет, есть ли рядом регион. Требуется плагин WorldGuard
 public boolean checkBiome(Location location, List<String> biomes); // Проверка, находиться ли ивент в запрещённом биоме
@@ -79,11 +79,11 @@ public boolean checkMaterial(Location location, List<String> list, BlockFilter f
 
 public void insertSchematic(String id); // Вставка схематики по её ID. Нужен плагин SateSchematics!
 public void insertSchematic(ConfigurationSection schemSection); // Вставка схематики из секции:
-//*
+/*
 section: 
     enabled: true
     id: schematic_id_from_sateschematic
-*//
+*/
 
 public void createRegion(int regionSize, List<String> flagList); // Создание региона с центром локации ивента и с добавлением флагов формата:
 // CHEST_ACCESS <> DENY
