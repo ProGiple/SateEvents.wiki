@@ -119,7 +119,7 @@ public void createRegion(int regionSize, List<String> flagList); // Создан
 
 public void removeRegion(); // Удаление региона, если таковой был создан
 public void removeSchematic(); // Удаление схематики, если таковая была создана
-public void timerAction(Delay delay); // Метод, который срабатывает каждую секунду активности ивента. Пустой. Можно переписать под свои нужды
+public void timerAction(Delay delay); // Метод асинхронного потока, который срабатывает каждую секунду активности ивента. Пустой. Можно переписать под свои нужды
 ```
 
 ### Delay - время активности ивента
